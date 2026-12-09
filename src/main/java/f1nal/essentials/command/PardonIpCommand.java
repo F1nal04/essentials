@@ -3,7 +3,6 @@ package f1nal.essentials.command;
 import java.sql.SQLException;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 
 import f1nal.essentials.Essentials;
@@ -15,6 +14,7 @@ import f1nal.essentials.moderation.Moderator;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 
 public final class PardonIpCommand {
 
@@ -29,10 +29,10 @@ public final class PardonIpCommand {
         LiteralCommandNode<CommandSourceStack> pardonIp = dispatcher.register(
                 Commands.literal("pardon-ip")
                         .requires(settings.getPermissionRequirement("pardon-ip"))
-                        .then(Commands.argument("address", StringArgumentType.string())
+                        .then(Commands.argument("address", StringArgument.string())
                                 .executes(ctx -> pardonIp(
                                         ctx.getSource(),
-                                        StringArgumentType.getString(ctx, "address")))));
+                                        StringArgument.getString(ctx, "address")))));
 
         dispatcher.register(Commands.literal("unban-ip")
                 .requires(settings.getPermissionRequirement("unban-ip"))

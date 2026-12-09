@@ -139,17 +139,18 @@ public final class InventorySeeCommand {
                     addSlot(new EquipmentViewSlot(targetInventory, invIndex, x, y,
                             target, equipmentSlot));
                 } else {
-                    addSlot(new Slot(targetInventory, invIndex, x, y));
+                    addSlot(new Slot(targetInventory, invIndex, x, y, Slot.Section.CONTAINER));
                 }
             }
 
             for (int row = 0; row < 3; row++) {
                 for (int col = 0; col < 9; col++) {
-                    addSlot(new Slot(viewerInventory, col + row * 9 + 9, 8 + col * 18, 139 + row * 18));
+                    addSlot(new Slot(viewerInventory, col + row * 9 + 9, 8 + col * 18, 139 + row * 18,
+                            Slot.Section.INVENTORY));
                 }
             }
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(viewerInventory, col, 8 + col * 18, 197));
+                addSlot(new Slot(viewerInventory, col, 8 + col * 18, 197, Slot.Section.HOTBAR));
             }
         }
 
@@ -201,7 +202,7 @@ public final class InventorySeeCommand {
         private static final class LockedSlot extends Slot {
 
             LockedSlot(Container container, int index, int x, int y) {
-                super(container, index, x, y);
+                super(container, index, x, y, Section.CONTAINER);
             }
 
             @Override
@@ -227,7 +228,7 @@ public final class InventorySeeCommand {
 
             EquipmentViewSlot(Container container, int index, int x, int y,
                     ServerPlayer target, EquipmentSlot equipmentSlot) {
-                super(container, index, x, y);
+                super(container, index, x, y, Section.EQUIPMENT);
                 this.target = target;
                 this.equipmentSlot = equipmentSlot;
             }

@@ -1,14 +1,9 @@
 package f1nal.essentials.command;
 
-import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 
 import f1nal.essentials.Messages;
 import f1nal.essentials.config.CommandConfig.CommandSettings;
@@ -20,6 +15,7 @@ import f1nal.essentials.vanish.VanishManager;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Reports the keep-alive latency already maintained by the server. */
@@ -35,11 +31,11 @@ public final class PingCommand {
         dispatcher.register(Commands.literal("ping")
                 .requires(settings.getPermissionRequirement("ping"))
                 .executes(context -> self(context.getSource()))
-                .then(Commands.argument("player", StringArgumentType.word())
-                        .suggests(PingCommand::suggestPlayers)
+                .then(Commands.argument("player", StringArgument.word())
+                        .suggests(CommandSuggestions.visiblePlayers())
                         .executes(context -> other(
                                 context.getSource(),
-                                StringArgumentType.getString(context, "player"),
+                                StringArgument.getString(context, "player"),
                                 othersPermission))));
     }
 
@@ -94,16 +90,4 @@ public final class PingCommand {
         return 0;
     }
 
-    private static CompletableFuture<Suggestions> suggestPlayers(
-            CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-        String remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
-        for (ServerPlayer player : context.getSource().getServer().getPlayerList().getPlayers()) {
-            String name = player.getName().getString();
-            if (name.toLowerCase(Locale.ROOT).startsWith(remaining)
-                    && VanishManager.canSee(context.getSource(), player)) {
-                builder.suggest(name);
-            }
-        }
-        return builder.buildFuture();
-    }
 }

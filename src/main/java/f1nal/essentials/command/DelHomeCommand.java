@@ -1,7 +1,6 @@
 package f1nal.essentials.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 
 import f1nal.essentials.config.CommandConfig;
@@ -12,6 +11,7 @@ import f1nal.essentials.home.HomeNames;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class DelHomeCommand {
@@ -23,7 +23,7 @@ public final class DelHomeCommand {
             CommandConfig.CommandSettings settings) {
         dispatcher.register(Commands.literal("delhome")
                 .requires(settings.getPermissionRequirement("delhome"))
-                .then(Commands.argument("name", StringArgumentType.word())
+                .then(Commands.argument("name", StringArgument.word())
                         .suggests(HomeNameSuggestions.names())
                         .executes(DelHomeCommand::deleteHome)));
     }
@@ -36,7 +36,7 @@ public final class DelHomeCommand {
             source.sendFailure(HomeMessages.format(config.playerOnlyMessage));
             return 0;
         }
-        String chosen = StringArgumentType.getString(context, "name").trim();
+        String chosen = StringArgument.getString(context, "name").trim();
         if (HomeNames.validate(chosen, config.namePattern) != HomeNames.Validity.OK) {
             source.sendFailure(HomeMessages.format(config.invalidNameMessage));
             return 0;

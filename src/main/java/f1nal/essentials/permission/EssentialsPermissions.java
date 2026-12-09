@@ -4,14 +4,22 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 import f1nal.essentials.Essentials;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
 import net.fabricmc.fabric.api.permission.v1.PermissionNode;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.server.players.NameAndId;
 
 /** Stable permission nodes and provider-aware command requirements. */
 public final class EssentialsPermissions {
+
+    /** Vanilla operator level 2 check (replaces EssentialsPermissions.GAMEMASTERS, removed in 26.4). */
+    public static final PermissionCheck GAMEMASTERS =
+            new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER);
 
     private static final Map<String, String> KNOWN_PROVIDERS = Map.of(
             "luckperms", "LuckPerms");
@@ -23,7 +31,13 @@ public final class EssentialsPermissions {
             String path,
             Predicate<CommandSourceStack> legacyRequirement) {
         PermissionNode<Boolean> node = node(PermissionCatalog.path(path));
-        return source -> {
+        // Since 26.4, brigadier requirements must be vanilla or Fabric permission
+        // checks; plain lambdas are rejected when the command tree is built.
+        return PermissionPredicates.custom(context -> {
+            CommandSourceStack source = context.get(PermissionContext.COMMAND_SOURCE_STACK);
+            if (source == null) {
+                return false;
+            }
             boolean legacyAllowed = legacyRequirement.test(source);
             // Permission providers are player-oriented. Keeping non-player
             // sources on the legacy path preserves every command's console behavior.
@@ -31,7 +45,7 @@ public final class EssentialsPermissions {
             Boolean providerResult = playerSource ? source.checkPermission(node) : null;
             return PermissionDecision.resolve(
                     providerResult, legacyAllowed, playerSource);
-        };
+        }, false);
     }
 
     public static PermissionNode<Boolean> node(String path) {

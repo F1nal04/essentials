@@ -4,7 +4,6 @@ import java.sql.SQLException;
 import java.util.Collection;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 
 import f1nal.essentials.Essentials;
 import f1nal.essentials.Messages;
@@ -14,6 +13,7 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.players.NameAndId;
 
 public final class NoteCommand {
@@ -26,10 +26,10 @@ public final class NoteCommand {
         dispatcher.register(Commands.literal("note")
                 .requires(settings.getPermissionRequirement("note"))
                 .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                        .then(Commands.argument("text", StringArgumentType.greedyString())
+                        .then(Commands.argument("text", StringArgument.greedyString())
                                 .executes(ctx -> note(ctx.getSource(),
                                         GameProfileArgument.getGameProfiles(ctx, "player"),
-                                        StringArgumentType.getString(ctx, "text"))))));
+                                        StringArgument.getString(ctx, "text"))))));
     }
 
     private static int note(CommandSourceStack source, Collection<NameAndId> targets, String input) {
