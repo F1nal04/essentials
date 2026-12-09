@@ -1,15 +1,11 @@
 package f1nal.essentials.command;
 
 import java.io.IOException;
-import java.util.Locale;
 import java.util.UUID;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 
 import f1nal.essentials.Messages;
 import f1nal.essentials.config.CommandConfig.CommandSettings;
@@ -22,6 +18,7 @@ import f1nal.essentials.permission.EssentialsPermissions;
 import f1nal.essentials.vanish.VanishManager;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -45,14 +42,14 @@ public final class MessageCommands {
         if (reply.enabled()) {
             dispatcher.register(Commands.literal("r")
                     .requires(reply.getPermissionRequirement("reply"))
-                    .then(Commands.argument("message", StringArgumentType.greedyString())
+                    .then(Commands.argument("message", StringArgument.greedyString())
                             .executes(MessageCommands::reply)));
         }
         if (ignore.enabled()) {
             dispatcher.register(Commands.literal("ignore")
                     .requires(ignore.getPermissionRequirement("ignore"))
-                    .then(Commands.argument("player", StringArgumentType.word())
-                            .suggests(MessageCommands::suggestPlayers)
+                    .then(Commands.argument("player", StringArgument.word())
+                            .suggests(CommandSuggestions.visiblePlayers())
                             .executes(MessageCommands::toggleIgnore)));
         }
         if (spy.enabled()) {
@@ -63,7 +60,7 @@ public final class MessageCommands {
         if (all.enabled()) {
             dispatcher.register(Commands.literal("msgall")
                     .requires(all.getPermissionRequirement("msgall"))
-                    .then(Commands.argument("message", StringArgumentType.greedyString())
+                    .then(Commands.argument("message", StringArgument.greedyString())
                             .executes(MessageCommands::messageAll)));
         }
     }
@@ -72,9 +69,9 @@ public final class MessageCommands {
             String name, CommandSettings settings) {
         return Commands.literal(name)
                 .requires(settings.getPermissionRequirement("msg"))
-                .then(Commands.argument("player", StringArgumentType.word())
-                        .suggests(MessageCommands::suggestPlayers)
-                        .then(Commands.argument("message", StringArgumentType.greedyString())
+                .then(Commands.argument("player", StringArgument.word())
+                        .suggests(CommandSuggestions.visiblePlayers())
+                        .then(Commands.argument("message", StringArgument.greedyString())
                                 .executes(MessageCommands::message)));
     }
 
@@ -82,9 +79,9 @@ public final class MessageCommands {
         CommandSourceStack source = context.getSource();
         if (!MuteEnforcement.allowPrivateMessage(source)) return 0;
         ServerPlayer target = resolveVisible(source,
-                StringArgumentType.getString(context, "player"));
+                StringArgument.getString(context, "player"));
         if (target == null) return unavailable(source);
-        return deliver(source, target, StringArgumentType.getString(context, "message"), false);
+        return deliver(source, target, StringArgument.getString(context, "message"), false);
     }
 
     private static int reply(CommandContext<CommandSourceStack> context) {
@@ -101,7 +98,7 @@ public final class MessageCommands {
                     MessagingConfig.get().missingReplyTargetFormat, sender.getName().getString(), "", ""));
             return 0;
         }
-        String message = StringArgumentType.getString(context, "message");
+        String message = StringArgument.getString(context, "message");
         if (MessagingState.CONSOLE_ID.equals(targetId)) {
             return deliverToConsole(source, sender, message);
         }
@@ -168,7 +165,7 @@ public final class MessageCommands {
             return 0;
         }
         ServerPlayer target = resolveVisible(source,
-                StringArgumentType.getString(context, "player"));
+                StringArgument.getString(context, "player"));
         if (target == null) return unavailable(source);
         if (owner.getUUID().equals(target.getUUID())) {
             source.sendFailure(Messages.error("You cannot ignore yourself."));
@@ -202,7 +199,7 @@ public final class MessageCommands {
     private static int messageAll(CommandContext<CommandSourceStack> context) {
         CommandSourceStack source = context.getSource();
         if (!MuteEnforcement.allowPrivateMessage(source)) return 0;
-        String message = StringArgumentType.getString(context, "message");
+        String message = StringArgument.getString(context, "message");
         MessagingConfig config = MessagingConfig.get();
         String sender = source.getPlayer() == null ? "Console" : source.getPlayer().getName().getString();
         int count = 0;
@@ -246,7 +243,7 @@ public final class MessageCommands {
         if (source.getPlayer() == null) return config.consoleBypassesIgnore;
         return config.staffBypassesIgnore
                 && EssentialsPermissions.require("msg.ignore.bypass",
-                        Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).test(source);
+                        Commands.hasPermission(EssentialsPermissions.GAMEMASTERS)).test(source);
     }
 
     private static int unavailable(CommandSourceStack source) {
@@ -255,16 +252,4 @@ public final class MessageCommands {
         return 0;
     }
 
-    private static java.util.concurrent.CompletableFuture<Suggestions> suggestPlayers(
-            CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-        String remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
-        for (ServerPlayer player : context.getSource().getServer().getPlayerList().getPlayers()) {
-            String name = player.getName().getString();
-            if (name.toLowerCase(Locale.ROOT).startsWith(remaining)
-                    && canSee(context.getSource(), player)) {
-                builder.suggest(name);
-            }
-        }
-        return builder.buildFuture();
-    }
 }

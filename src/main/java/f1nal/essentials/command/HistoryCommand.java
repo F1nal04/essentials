@@ -7,8 +7,6 @@ import java.util.List;
 import java.util.Optional;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 
 import f1nal.essentials.Essentials;
@@ -27,6 +25,8 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.players.NameAndId;
 
 public final class HistoryCommand {
@@ -51,31 +51,24 @@ public final class HistoryCommand {
                                         GameProfileArgument.getGameProfiles(ctx, "player"),
                                         AuditFilter.ALL,
                                         1))
-                                .then(Commands.argument("filter", StringArgumentType.word())
-                                        .suggests((ctx, builder) -> {
-                                            builder.suggest("all");
-                                            builder.suggest("bans");
-                                            builder.suggest("kicks");
-                                            builder.suggest("warnings");
-                                            builder.suggest("mutes");
-                                            builder.suggest("notes");
-                                            return builder.buildFuture();
-                                        })
+                                .then(Commands.argument("filter", StringArgument.word())
+                                        .suggests(CommandSuggestions.literals(
+                                                "all", "bans", "kicks", "warnings", "mutes", "notes"))
                                         .executes(ctx -> history(
                                                 ctx.getSource(),
                                                 GameProfileArgument.getGameProfiles(ctx, "player"),
                                                 parseFilter(ctx.getSource(),
-                                                        StringArgumentType.getString(ctx, "filter")),
+                                                        StringArgument.getString(ctx, "filter")),
                                                 1))
                                         .then(Commands.argument(
                                                         "page",
-                                                        IntegerArgumentType.integer(1, MAX_PAGE))
+                                                        IntegerArgument.integer(1, MAX_PAGE))
                                                 .executes(ctx -> history(
                                                         ctx.getSource(),
                                                         GameProfileArgument.getGameProfiles(ctx, "player"),
                                                         parseFilter(ctx.getSource(),
-                                                                StringArgumentType.getString(ctx, "filter")),
-                                                        IntegerArgumentType.getInteger(ctx, "page")))))));
+                                                                StringArgument.getString(ctx, "filter")),
+                                                        IntegerArgument.getInteger(ctx, "page")))))));
 
         dispatcher.register(Commands.literal("audit")
                 .requires(settings.getPermissionRequirement("audit"))
@@ -177,7 +170,7 @@ public final class HistoryCommand {
 
     private static boolean canView(CommandSourceStack source, AuditFilter filter) {
         java.util.function.Predicate<CommandSourceStack> opFallback =
-                Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
+                Commands.hasPermission(EssentialsPermissions.GAMEMASTERS);
         return switch (filter) {
             case BANS, KICKS -> true;
             case WARNINGS -> EssentialsPermissions.require(

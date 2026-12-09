@@ -35,10 +35,10 @@ public final class SpawnCommand {
         }
         boolean bypassWarmup = EssentialsPermissions.require(
                 "spawn.bypass.warmup",
-                Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).test(source);
+                Commands.hasPermission(EssentialsPermissions.GAMEMASTERS)).test(source);
         boolean bypassCooldown = EssentialsPermissions.require(
                 "spawn.bypass.cooldown",
-                Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).test(source);
+                Commands.hasPermission(EssentialsPermissions.GAMEMASTERS)).test(source);
         SpawnManager.RequestResult result = SpawnManager.requestTeleport(
                 player, bypassWarmup, bypassCooldown);
         SpawnManager.sendResult(player, result);

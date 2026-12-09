@@ -4,7 +4,6 @@ import java.sql.SQLException;
 import java.util.Collection;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 
 import f1nal.essentials.Essentials;
 import f1nal.essentials.Messages;
@@ -17,6 +16,7 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
 
@@ -30,10 +30,10 @@ public final class WarnCommand {
         dispatcher.register(Commands.literal("warn")
                 .requires(settings.getPermissionRequirement("warn"))
                 .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                        .then(Commands.argument("reason", StringArgumentType.greedyString())
+                        .then(Commands.argument("reason", StringArgument.greedyString())
                                 .executes(ctx -> warn(ctx.getSource(),
                                         GameProfileArgument.getGameProfiles(ctx, "player"),
-                                        StringArgumentType.getString(ctx, "reason"))))));
+                                        StringArgument.getString(ctx, "reason"))))));
     }
 
     private static int warn(CommandSourceStack source, Collection<NameAndId> targets, String input) {

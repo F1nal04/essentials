@@ -5,7 +5,6 @@ import java.util.Collection;
 import java.util.Optional;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 
 import f1nal.essentials.Essentials;
 import f1nal.essentials.Messages;
@@ -19,6 +18,7 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
 
@@ -32,12 +32,12 @@ public final class MuteCommand {
         dispatcher.register(Commands.literal("mute")
                 .requires(settings.getPermissionRequirement("mute"))
                 .then(Commands.argument("player", GameProfileArgument.gameProfile())
-                        .then(Commands.argument("duration", StringArgumentType.word())
-                                .then(Commands.argument("reason", StringArgumentType.greedyString())
+                        .then(Commands.argument("duration", StringArgument.word())
+                                .then(Commands.argument("reason", StringArgument.greedyString())
                                         .executes(ctx -> mute(ctx.getSource(),
                                                 GameProfileArgument.getGameProfiles(ctx, "player"),
-                                                StringArgumentType.getString(ctx, "duration"),
-                                                StringArgumentType.getString(ctx, "reason")))))));
+                                                StringArgument.getString(ctx, "duration"),
+                                                StringArgument.getString(ctx, "reason")))))));
     }
 
     private static int mute(CommandSourceStack source, Collection<NameAndId> targets,

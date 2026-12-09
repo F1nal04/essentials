@@ -9,6 +9,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 
 import f1nal.essentials.home.HomeManager;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Suggests the executing player's saved home names. */
@@ -17,7 +18,8 @@ public final class HomeNameSuggestions {
     }
 
     public static SuggestionProvider<CommandSourceStack> names() {
-        return (context, builder) -> suggest(context.getSource().getPlayer(), builder);
+        return SuggestionProviders.serverOnly((server, context, builder) ->
+                suggest(CommandSuggestions.viewer(context), builder));
     }
 
     private static CompletableFuture<Suggestions> suggest(

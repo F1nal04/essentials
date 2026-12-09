@@ -118,11 +118,11 @@ public final class CommandConfig {
                 String permissionPath) {
             java.util.function.Predicate<CommandSourceStack> legacyRequirement = switch (access.toLowerCase()) {
                 case "op" ->
-                    Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
+                    Commands.hasPermission(EssentialsPermissions.GAMEMASTERS);
                 case "all" ->
                     source -> true; // Allow everyone
                 default ->
-                    Commands.hasPermission(Commands.LEVEL_GAMEMASTERS); // Default to op
+                    Commands.hasPermission(EssentialsPermissions.GAMEMASTERS); // Default to op
             };
             return EssentialsPermissions.require(permissionPath, legacyRequirement);
         }

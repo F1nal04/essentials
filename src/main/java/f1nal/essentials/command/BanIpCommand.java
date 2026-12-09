@@ -6,7 +6,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 
 import f1nal.essentials.Essentials;
@@ -23,6 +22,7 @@ import f1nal.essentials.moderation.PlayerIpBanResult;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class BanIpCommand {
@@ -38,15 +38,15 @@ public final class BanIpCommand {
         LiteralCommandNode<CommandSourceStack> banIp = dispatcher.register(
                 Commands.literal("ban-ip")
                         .requires(settings.getPermissionRequirement("ban-ip"))
-                        .then(Commands.argument("address-or-player", StringArgumentType.string())
-                                .then(Commands.argument("duration", StringArgumentType.word())
-                                        .then(Commands.argument("reason", StringArgumentType.greedyString())
+                        .then(Commands.argument("address-or-player", StringArgument.string())
+                                .then(Commands.argument("duration", StringArgument.word())
+                                        .then(Commands.argument("reason", StringArgument.greedyString())
                                                 .executes(ctx -> banIp(
                                                         ctx.getSource(),
-                                                        StringArgumentType.getString(
+                                                        StringArgument.getString(
                                                                 ctx, "address-or-player"),
-                                                        StringArgumentType.getString(ctx, "duration"),
-                                                        StringArgumentType.getString(ctx, "reason")))))));
+                                                        StringArgument.getString(ctx, "duration"),
+                                                        StringArgument.getString(ctx, "reason")))))));
 
         dispatcher.register(Commands.literal("banip")
                 .requires(settings.getPermissionRequirement("banip"))

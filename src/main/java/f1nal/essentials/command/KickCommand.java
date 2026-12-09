@@ -3,7 +3,6 @@ package f1nal.essentials.command;
 import java.sql.SQLException;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 
 import f1nal.essentials.Essentials;
 import f1nal.essentials.Messages;
@@ -15,6 +14,7 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class KickCommand {
@@ -30,11 +30,11 @@ public final class KickCommand {
         dispatcher.register(Commands.literal("kick")
                 .requires(settings.getPermissionRequirement("kick"))
                 .then(Commands.argument("player", EntityArgument.player())
-                        .then(Commands.argument("reason", StringArgumentType.greedyString())
+                        .then(Commands.argument("reason", StringArgument.greedyString())
                                 .executes(ctx -> kick(
                                         ctx.getSource(),
                                         EntityArgument.getPlayer(ctx, "player"),
-                                        StringArgumentType.getString(ctx, "reason"))))));
+                                        StringArgument.getString(ctx, "reason"))))));
     }
 
     private static int kick(CommandSourceStack source, ServerPlayer target, String reasonText) {

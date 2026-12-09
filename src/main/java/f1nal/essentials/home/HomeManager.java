@@ -77,7 +77,7 @@ public final class HomeManager {
         HomeConfig config = HomeConfig.get();
         boolean unlimited = EssentialsPermissions.require(
                 "home.limit.unlimited",
-                Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).test(source);
+                Commands.hasPermission(EssentialsPermissions.GAMEMASTERS)).test(source);
         return HomeLimits.resolve(config.defaultLimit, config.maximumLimit, unlimited,
                 number -> EssentialsPermissions.require(
                         "home.limit." + number, ignored -> false).test(source));

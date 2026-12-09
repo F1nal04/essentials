@@ -1,7 +1,6 @@
 package f1nal.essentials.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 
 import f1nal.essentials.config.CommandConfig;
@@ -12,6 +11,7 @@ import f1nal.essentials.home.HomeNames;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class SetHomeCommand {
@@ -24,10 +24,10 @@ public final class SetHomeCommand {
         dispatcher.register(Commands.literal("sethome")
                 .requires(settings.getPermissionRequirement("sethome"))
                 .executes(context -> setHome(context, null))
-                .then(Commands.argument("name", StringArgumentType.word())
+                .then(Commands.argument("name", StringArgument.word())
                         .suggests(HomeNameSuggestions.names())
                         .executes(context -> setHome(context,
-                                StringArgumentType.getString(context, "name")))));
+                                StringArgument.getString(context, "name")))));
     }
 
     private static int setHome(CommandContext<CommandSourceStack> context, String rawName) {
