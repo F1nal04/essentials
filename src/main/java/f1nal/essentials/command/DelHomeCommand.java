@@ -23,9 +23,18 @@ public final class DelHomeCommand {
             CommandConfig.CommandSettings settings) {
         dispatcher.register(Commands.literal("delhome")
                 .requires(settings.getPermissionRequirement("delhome"))
+                .executes(DelHomeCommand::nameRequired)
                 .then(Commands.argument("name", StringArgument.word())
                         .suggests(HomeNameSuggestions.names())
                         .executes(DelHomeCommand::deleteHome)));
+    }
+
+    private static int nameRequired(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        HomeConfig config = HomeConfig.get();
+        source.sendFailure(HomeMessages.format(source.getPlayer() == null
+                ? config.playerOnlyMessage : config.nameRequiredMessage));
+        return 0;
     }
 
     private static int deleteHome(CommandContext<CommandSourceStack> context) {

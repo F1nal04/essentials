@@ -72,6 +72,8 @@ homes:
   set_message: "&aHome &d{name}&a set."
   duplicate_message: "&cYou already have a home named &d{name}&c."
   invalid_name_message: "&cThat home name is not allowed."
+  # Shown when /delhome is used without a name.
+  name_required_message: "&cYou must specify a home name: /delhome <name>"
   limit_message: "&cYou have reached your home limit of {limit}."
   deleted_message: "&aHome &d{name}&a deleted."
   missing_message: "&cYou do not have a home named &d{name}&c."

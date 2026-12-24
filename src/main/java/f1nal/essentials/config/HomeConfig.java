@@ -34,6 +34,7 @@ public final class HomeConfig {
     public final String setMessage;
     public final String duplicateMessage;
     public final String invalidNameMessage;
+    public final String nameRequiredMessage;
     public final String limitMessage;
     public final String deletedMessage;
     public final String missingMessage;
@@ -55,7 +56,7 @@ public final class HomeConfig {
             int warmupSeconds, int cooldownSeconds, boolean cancelOnMovement,
             boolean cancelOnDamage, String defaultName, Pattern namePattern,
             String setMessage, String duplicateMessage, String invalidNameMessage,
-            String limitMessage, String deletedMessage, String missingMessage,
+            String nameRequiredMessage, String limitMessage, String deletedMessage, String missingMessage,
             String noHomesMessage, String listMessage, String teleportedMessage,
             String warmupMessage, String cooldownMessage, String movementCancelledMessage,
             String damageCancelledMessage, String unavailableWorldMessage,
@@ -73,6 +74,7 @@ public final class HomeConfig {
         this.setMessage = setMessage;
         this.duplicateMessage = duplicateMessage;
         this.invalidNameMessage = invalidNameMessage;
+        this.nameRequiredMessage = nameRequiredMessage;
         this.limitMessage = limitMessage;
         this.deletedMessage = deletedMessage;
         this.missingMessage = missingMessage;
@@ -135,6 +137,7 @@ public final class HomeConfig {
                     text(map, "set_message", fallback.setMessage),
                     text(map, "duplicate_message", fallback.duplicateMessage),
                     text(map, "invalid_name_message", fallback.invalidNameMessage),
+                    text(map, "name_required_message", fallback.nameRequiredMessage),
                     text(map, "limit_message", fallback.limitMessage),
                     text(map, "deleted_message", fallback.deletedMessage),
                     text(map, "missing_message", fallback.missingMessage),
@@ -209,6 +212,7 @@ public final class HomeConfig {
                 "&aHome &d{name}&a set.",
                 "&cYou already have a home named &d{name}&c.",
                 "&cThat home name is not allowed.",
+                "&cYou must specify a home name: /delhome <name>",
                 "&cYou have reached your home limit of {limit}.",
                 "&aHome &d{name}&a deleted.",
                 "&cYou do not have a home named &d{name}&c.",

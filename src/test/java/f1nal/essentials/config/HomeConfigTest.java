@@ -26,6 +26,7 @@ class HomeConfigTest {
                   default_name: "Base"
                   name_pattern: "^[A-Za-z]{1,8}$"
                   set_message: "&bSaved {name}."
+                  name_required_message: "&eWhich home?"
                 """);
 
         assertEquals(2, config.defaultLimit);
@@ -38,6 +39,7 @@ class HomeConfigTest {
         assertEquals("Base", config.defaultName);
         assertEquals("^[A-Za-z]{1,8}$", config.namePattern.pattern());
         assertEquals("&bSaved {name}.", config.setMessage);
+        assertEquals("&eWhich home?", config.nameRequiredMessage);
     }
 
     @Test
@@ -87,6 +89,7 @@ class HomeConfigTest {
         assertEquals(30, config.cooldownSeconds);
         assertEquals("home", config.defaultName);
         assertEquals(HomeNames.DEFAULT_PATTERN, config.namePattern.pattern());
+        assertEquals("&cYou must specify a home name: /delhome <name>", config.nameRequiredMessage);
         assertEquals(HomeNames.Validity.OK,
                 HomeNames.validate(config.defaultName, config.namePattern));
         assertEquals(new CommandSettings(true, "all"), CommandConfig.parse(yaml).get("home"));

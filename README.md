@@ -137,7 +137,8 @@ arrival position.
 `/sethome [name]` records the executing player's exact dimension, coordinates, yaw, and pitch under a
 name owned by their UUID, so homes survive name changes and restarts. `/home [name]` validates that
 the dimension is loaded and searches the saved point and nearby blocks for a safe arrival. Omitting
-the name uses `default_name`. `/delhome <name>` deletes one home. `/homes` lists saved names and, where
+the name uses `default_name`. `/delhome <name>` deletes one home and
+requires a name; omitting it shows `name_required_message`. `/homes` lists saved names and, where
 the client supports it, each name suggests `/home <name>`.
 
 - `default_limit` (default: `1`) is how many homes a player may keep without a numeric limit permission.
