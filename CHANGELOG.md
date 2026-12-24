@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.2](https://github.com/F1nal04/essentials/compare/v3.3.1...v3.3.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* show an error when /delhome is used without a home name ([53f7cdf](https://github.com/F1nal04/essentials/commit/53f7cdfb5b7f1444cbe71a91a07ecf399933be2e))
+
 ## [3.3.1](https://github.com/F1nal04/essentials/compare/v3.3.0...v3.3.1) (2026-12-09)
 
 
